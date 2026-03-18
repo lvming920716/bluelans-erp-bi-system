@@ -1,0 +1,145 @@
+# 评分权重配置（可调整）
+scoring_weights:
+  product_selection:
+    profit_rate: 0.30
+    sales_trend: 0.25
+    competition: 0.20
+    turnover: 0.15
+    supplier_stability: 0.10
+
+  supplier_evaluation:
+    price_competitiveness: 0.25
+    quality_stability: 0.25
+    delivery_on_time: 0.20
+    cooperation_stability: 0.15
+    response_speed: 0.15
+
+# 库存优化参数
+inventory:
+  safety_stock_z_score: 1.65       # 95% 服务水平
+  slow_moving_doh_threshold: 90    # DOH 超过此值视为滞销
+  urgent_replenish_doh: 15         # DOH 低于此值为紧急补货
+  normal_replenish_doh: 30         # DOH 低于此值为普通补货
+
+# 海外仓 ID 列表（可扩展）
+overseas_shop_ids:
+  - 2      # 美国仓
+  - 356    # 英国仓
+  - 355    # 德国仓
+  - 10     # 意大利仓
+  - 365    # 法国仓
+  - 357    # 西班牙仓
+  - 201    # 日本仓
+  - 549    # 加拿大仓
+  - 551    # 澳大利亚仓
+  - 189    # 墨西哥仓
+  - 640    # 荷兰仓
+  - 641    # 波兰仓
+  - 188    # 瑞典仓
+  - 660    # 比利时仓
+  - 680    # 捷克仓
+  - 664    # 罗马尼亚仓
+
+# 国内仓 ID
+domestic_shop_ids:
+  - 1     # 深圳仓
+  - 74    # 东莞仓（中转仓）
+
+# 业务流程节点（enabled: false 为预留扩展）
+workflow_nodes:
+  - id: "order_created"
+    name: "订单下单"
+    table: "ts_orders"
+    status_field: "orders_status"
+    status_value: "0"
+    enabled: true
+    color: "#3498db"
+    next_nodes: ["order_review"]
+
+  - id: "order_review"
+    name: "订单审核"
+    table: "ts_orders"
+    status_field: "orders_status"
+    status_value: "1"
+    enabled: true
+    color: "#2ecc71"
+    next_nodes: ["purchase_demand"]
+
+  - id: "purchase_demand"
+    name: "采购需求"
+    table: "ts_purchases_orders"
+    status_field: "status"
+    status_value: "0"
+    enabled: true
+    color: "#f39c12"
+    next_nodes: ["supplier_purchase"]
+
+  - id: "supplier_purchase"
+    name: "供应商采购"
+    table: "ts_purchases_orders"
+    status_field: "status"
+    status_value: "1"
+    enabled: true
+    color: "#e74c3c"
+    next_nodes: ["domestic_warehouse"]
+
+  - id: "domestic_warehouse"
+    name: "国内仓入库"
+    table: "ts_batch_warehousing_record"
+    status_field: "status"
+    status_value: "1"
+    enabled: true
+    color: "#9b59b6"
+    next_nodes: ["oversea_shipment"]
+
+  - id: "oversea_shipment"
+    name: "海外发货"
+    table: "ts_oversea_orders_detail_express"
+    status_field: "warehouse_status"
+    status_value: "1"
+    enabled: true
+    color: "#1abc9c"
+    next_nodes: ["oversea_warehouse"]
+
+  - id: "oversea_warehouse"
+    name: "海外仓入库"
+    table: "ts_oversea_orders_detail_express"
+    status_field: "warehouse_status"
+    status_value: "3"
+    enabled: true
+    color: "#16a085"
+    next_nodes: ["oversea_outbound"]
+
+  - id: "oversea_outbound"
+    name: "海外仓出库"
+    table: "ts_oversea_orders_detail_express"
+    status_field: "warehouse_status"
+    status_value: "4"
+    enabled: true
+    color: "#27ae60"
+    next_nodes: ["customer_received"]
+
+  - id: "customer_received"
+    name: "客户签收"
+    table: "ts_oversea_orders_detail_express"
+    status_field: "warehouse_status"
+    status_value: "5"
+    enabled: true
+    color: "#2ecc71"
+    next_nodes: []
+
+  # 预留扩展节点
+  - id: "product_development"
+    name: "开品流程"
+    enabled: false
+    color: "#e67e22"
+
+  - id: "supplier_sourcing"
+    name: "供应商寻源"
+    enabled: false
+    color: "#d35400"
+
+  - id: "sample_order"
+    name: "样品采购"
+    enabled: false
+    color: "#c0392b"

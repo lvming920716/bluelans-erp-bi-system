@@ -1,0 +1,24 @@
+databases:
+  main:
+    host: ${DB_HOST}
+    port: ${DB_PORT}
+    user: ${DB_USER}
+    password: ${DB_PASSWORD}
+    database: ${DB_NAME}
+    charset: utf8mb4
+    pool_size: 5
+    max_overflow: 10
+    pool_recycle: 3600
+    pool_pre_ping: true
+
+  readonly:
+    host: ${DB_HOST}
+    port: ${DB_PORT}
+    user: ${DB_USER}
+    password: ${DB_PASSWORD}
+    database: ${DB_NAME}
+    charset: utf8mb4
+    pool_size: 10
+    max_overflow: 20
+    pool_recycle: 3600
+    pool_pre_ping: true

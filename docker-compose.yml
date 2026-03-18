@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  streamlit:
+    build: .
+    container_name: erp-bi-streamlit
+    ports:
+      - "8501:8501"
+    env_file:
+      - .env
+    environment:
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    depends_on:
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./config:/app/config
+      - ./logs:/app/logs
+    restart: unless-stopped
+    networks:
+      - erp-bi-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: erp-bi-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+    networks:
+      - erp-bi-network
+
+volumes:
+  redis_data:
+
+networks:
+  erp-bi-network:
+    driver: bridge
